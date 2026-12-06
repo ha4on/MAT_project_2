@@ -2,7 +2,7 @@
 Feature engineering for the Naive Bayes outlier detector.
 
 We compare several hand-designed feature sets, each with a domain reason,
-using the teammate's training()/predict() in bayes.py without modification.
+using the training()/predict() from bayes_v2.py (same as bayes.py + SEED and --features).
 
 Every set is scored two ways:
   - CV F1 : stratified 5-fold cross-validation on training.csv (repeated 3x)
@@ -17,7 +17,7 @@ Outputs:
 import random
 from math import sqrt
 
-import bayes
+import bayes_v2 as bayes
 
 BASE = bayes.FEATURE_NAMES            # avgT, maxT, minT, avgH, maxH, minH, power
 DERIVED = ["tRange", "THI"]

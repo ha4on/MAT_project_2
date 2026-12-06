@@ -5,19 +5,6 @@ import logging
 import random
 from math import sqrt, pi, exp
 
-## shared random seed (dataset_proportion, cross-validation) for reproducible results ##
-SEED = 42
-
-## column names after load_raw_data drops the date ##
-FEATURE_NAMES = ["avgT", "maxT", "minT", "avgH", "maxH", "minH", "power"]
-
-## feature engineering : keep only the selected columns ##
-def select_features(instances, features):
-    if features is None:
-        return instances
-    idx = [FEATURE_NAMES.index(f) for f in features]
-    return [[inst[i] for i in idx] for inst in instances]
-
 ## hyperparmeter tuning : changes proportion between normal data and abnormal data ##
 def dataset_proportion(instances, labels, proportion):
 
@@ -164,10 +151,9 @@ def load_raw_data(fname):
             labels.append(tmp[-1])
     return instances, labels
 
-def run(train_file, test_file, features=None):
+def run(train_file, test_file):
     # training phase
     instances, labels = load_raw_data(train_file)
-    instances = select_features(instances, features)
     # instances, labels = dataset_proportion(instances, labels, proportion="8:1")
     logging.debug("instances: {}".format(instances))
     logging.debug("labels: {}".format(labels))
@@ -175,7 +161,6 @@ def run(train_file, test_file, features=None):
 
     # testing phase
     instances, labels = load_raw_data(test_file)
-    instances = select_features(instances, features)
     predictions = []
     for instance in instances:
         result = predict(instance, parameters)
@@ -193,7 +178,6 @@ def command_line_args():
     parser = argparse.ArgumentParser()
     parser.add_argument("-t", "--training", required=True, metavar="<file path to the training dataset>", help="File path of the training dataset", default="training.csv")
     parser.add_argument("-u", "--testing", required=True, metavar="<file path to the testing dataset>", help="File path of the testing dataset", default="testing.csv")
-    parser.add_argument("-f", "--features", help="Comma-separated features to use (default: all). Choices: " + ",".join(FEATURE_NAMES), type=str, default=None)
     parser.add_argument("-l", "--log", help="Log level (DEBUG/INFO/WARNING/ERROR/CRITICAL)", type=str, default="INFO")
 
     args = parser.parse_args()
@@ -202,16 +186,6 @@ def command_line_args():
 def main():
     args = command_line_args()
     logging.basicConfig(level=args.log)
-    random.seed(SEED)
-
-    features = None
-    if args.features:
-        features = [f.strip() for f in args.features.split(",")]
-        for f in features:
-            if f not in FEATURE_NAMES:
-                logging.error("Unknown feature: {} (choose from {})".format(f, FEATURE_NAMES))
-                sys.exit(1)
-        logging.info("features: {}".format(features))
 
     if not os.path.exists(args.training):
         logging.error("The training dataset does not exist: {}".format(args.training))
@@ -221,7 +195,7 @@ def main():
         logging.error("The testing dataset does not exist: {}".format(args.testing))
         sys.exit(1)
 
-    run(args.training, args.testing, features)
+    run(args.training, args.testing)
 
 if __name__ == "__main__":
     main()
