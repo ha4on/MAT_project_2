@@ -8,8 +8,8 @@ EL2001 Mathematical Foundation of Computer Science
 
 | 팀원 | 담당 |
 |---|---|
-| (이름) | Probabilities(확률 모델), Implementation(`bayes.py`), Parameter Tuning(학습 데이터 클래스 비율) |
-| (이름) | Feature Engineering, Extra Task(feature 자동 선택) |
+| Hyeonghun Ju | Probabilities(확률 모델), Parameter Tuning(학습 데이터 클래스 비율), Implementation(`bayes.py`) |
+| Jiyou Kim | Feature Engineering, Extra Task(feature 자동 선택), Git 관리 |
 
 ## 파일 구성
 
